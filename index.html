@@ -165,7 +165,7 @@
     // =========================================================================
     // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
     // =========================================================================
-    const WEB_APP_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec";
 
     const video = document.getElementById("video");
     const previewImg = document.getElementById("preview-img");
@@ -182,7 +182,7 @@
 
     // Set initial connection indicator & today's date
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
-    if (WEB_APP_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE" && WEB_APP_URL.startsWith("https://")) {
+    if (WEB_APP_URL !== "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec" && WEB_APP_URL.startsWith("https://")) {
       document.getElementById("connection-dot").className = "inline-flex h-2.5 w-2.5 rounded-full brand-color animate-pulse";
       document.getElementById("connection-label").innerText = "Connected to Google Sheets";
     }
