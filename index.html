@@ -39,12 +39,12 @@
       </div>
       <div class="flex items-center space-x-1.5 shrink-0 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
         <span class="inline-flex h-2 w-2 rounded-full brand-color animate-pulse"></span>
-        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v6)</span>
+        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v7)</span>
       </div>
     </div>
   </header>
 
-  <!-- Main Responsive Layout (1 col on iOS/Android, 3 cols on Desktop) -->
+  <!-- Main Responsive Layout -->
   <main class="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
     <!-- Column 1: Scan Calling Card -->
@@ -54,44 +54,33 @@
         <span class="text-xs px-2.5 py-1 bg-sky-50 brand-text rounded-full font-medium">OCR Ready</span>
       </h2>
 
-      <!-- Camera / Preview Viewport -->
       <div class="relative bg-gray-900 rounded-lg overflow-hidden aspect-[4/3] flex items-center justify-center border border-gray-300">
         <video id="video" autoplay playsinline muted class="w-full h-full object-cover"></video>
         <img id="preview-img" alt="Calling Card Preview" class="hidden w-full h-full object-contain bg-black" />
         <canvas id="canvas" class="hidden"></canvas>
 
-        <!-- Alignment Overlay -->
         <div id="guide-box" class="absolute inset-5 sm:inset-6 border-2 border-dashed brand-border rounded-lg pointer-events-none flex flex-col justify-between p-2.5">
           <div class="text-[11px] text-white bg-black/65 px-2 py-0.5 self-start rounded">Align calling card inside frame</div>
           <div class="w-full h-[2px] brand-color opacity-80"></div>
         </div>
 
-        <!-- Camera Unavailable Fallback Prompt -->
         <div id="camera-fallback" class="hidden absolute inset-0 bg-gray-900/90 text-white flex flex-col items-center justify-center p-4 text-center">
-          <p class="text-sm font-medium mb-1">Live camera preview unavailable</p>
-          <p class="text-xs text-gray-300">Use <strong>Take Photo</strong> or <strong>Gallery</strong> below to scan a card.</p>
+          <p class="text-sm font-medium mb-1">Tap Take Photo or Gallery below</p>
+          <p class="text-xs text-gray-300">Opens your phone's high-resolution camera or photo library.</p>
         </div>
       </div>
 
-      <!-- Cross-Platform Capture & Upload Buttons -->
       <div class="mt-3.5 space-y-2">
         <div class="grid grid-cols-2 sm:flex gap-2">
-          <!-- Live Video Frame Capture -->
           <button id="capture-btn" type="button" class="col-span-2 sm:flex-1 brand-color brand-hover brand-active text-white font-semibold min-h-[44px] py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-xs">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-            </svg>
             <span>Capture Live</span>
           </button>
 
-          <!-- Native Mobile Camera App Trigger -->
           <label class="cursor-pointer bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
             <span>Take Photo</span>
           </label>
 
-          <!-- Gallery / Desktop File Picker -->
           <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="gallery-input" accept="image/*" class="hidden">
             <span>Gallery</span>
@@ -155,9 +144,6 @@
       </div>
 
       <button id="submit-btn" type="button" class="mt-5 w-full brand-color brand-hover brand-active text-white font-bold min-h-[48px] py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-        </svg>
         <span>Add Supplier to Sheet</span>
       </button>
     </section>
@@ -210,7 +196,6 @@
 
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
 
-    // Cross-platform rear camera initialization (Desktop, iOS Safari, Android Chrome)
     async function startCamera() {
       previewImg.classList.add("hidden");
       cameraFallback.classList.add("hidden");
@@ -225,11 +210,7 @@
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          },
+          video: { facingMode: { ideal: "environment" } },
           audio: false
         });
         video.srcObject = stream;
@@ -251,9 +232,8 @@
     startCamera();
     resetCamBtn.addEventListener("click", startCamera);
 
-    // Resize image to max 1600px width before OCR to prevent mobile browser memory crashes
     function downscaleImage(sourceElement, srcWidth, srcHeight) {
-      const MAX_WIDTH = 1600;
+      const MAX_WIDTH = 1400;
       let targetWidth = srcWidth;
       let targetHeight = srcHeight;
 
@@ -266,10 +246,9 @@
       canvas.height = targetHeight;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(sourceElement, 0, 0, targetWidth, targetHeight);
-      return canvas.toDataURL("image/jpeg", 0.88);
+      return canvas.toDataURL("image/jpeg", 0.85);
     }
 
-    // Run OCR with Tesseract.js
     async function processImage(imageDataUrl) {
       statusText.innerText = "Scanning text... (5–10 sec on mobile)";
       try {
@@ -282,16 +261,13 @@
       }
     }
 
-    // Heuristic parser for calling card text
     function parseCardData(text) {
       const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
 
-      // 1. Email
       const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       const email = emailMatch ? emailMatch[0].toLowerCase() : "";
       document.getElementById("email").value = email;
 
-      // 2. Website
       const urlRegex = /(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?/gi;
       const allUrls = text.match(urlRegex) || [];
       const websiteCandidate = allUrls.find(u => !u.includes("@") && (!email || !email.endsWith(u.toLowerCase())));
@@ -301,11 +277,9 @@
       }
       document.getElementById("website").value = website;
 
-      // 3. Phone (handles +63, +1, landline, and mobile formats)
       const phoneMatch = text.match(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{4}/);
       document.getElementById("contactNumber").value = phoneMatch ? phoneMatch[0].trim() : "";
 
-      // Filter remaining lines
       const remainingLines = lines.filter(line => {
         const lower = line.toLowerCase();
         return (!email || !lower.includes(email)) &&
@@ -318,7 +292,6 @@
       document.getElementById("product").value = remainingLines.slice(2, 4).join(", ").substring(0, 60);
     }
 
-    // Capture frame from live video stream
     captureBtn.addEventListener("click", () => {
       if (!video.videoWidth || !video.videoHeight) {
         cameraInput.click();
@@ -329,7 +302,6 @@
       processImage(scaledDataUrl);
     });
 
-    // Handle native mobile camera or gallery upload
     function handleFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -361,7 +333,7 @@
       resetCamBtn.classList.remove("hidden");
     }
 
-    // Cross-platform Image Beacon submission (Desktop, iOS Safari, Android Chrome)
+    // Universal Script-Tag Transport (bypasses iOS ITP, Android CORB, and iframe restrictions)
     submitBtn.addEventListener("click", () => {
       const payload = {
         company: document.getElementById("company").value.trim(),
@@ -394,13 +366,20 @@
         submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
       };
 
-      const img = new Image();
-      img.referrerPolicy = "no-referrer";
-      img.onload = () => finalize(`Saved "${payload.company}" to Google Sheet!`);
-      img.onerror = () => finalize(`Sent "${payload.company}" to Google Sheet!`);
-      img.src = requestUrl;
+      // Inject temporary <script> tag: iOS Safari & Android Chrome follow 302 redirects without CORB blocking
+      const scriptTag = document.createElement("script");
+      scriptTag.src = requestUrl;
+      scriptTag.onload = () => {
+        scriptTag.remove();
+        finalize(`Saved "${payload.company}" to Google Sheet!`);
+      };
+      scriptTag.onerror = () => {
+        scriptTag.remove();
+        finalize(`Sent "${payload.company}" to Google Sheet!`);
+      };
+      document.body.appendChild(scriptTag);
 
-      setTimeout(() => finalize(`Submitted "${payload.company}" to Google Sheet!`), 4000);
+      setTimeout(() => finalize(`Submitted "${payload.company}" to Google Sheet!`), 4500);
     });
 
     function appendSessionRow(data) {
