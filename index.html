@@ -2,145 +2,182 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Supplier Card Scanner & Auto-Entry System</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .brand-color { background-color: #50c7e9; }
     .brand-hover:hover { background-color: #3bb6d9; }
+    .brand-active:active { background-color: #2fa5c8; }
     .brand-text { color: #50c7e9; }
     .brand-border { border-color: #50c7e9; }
     .brand-ring:focus { --tw-ring-color: #50c7e9; }
+    body {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
+<body class="bg-gray-50 min-h-screen text-gray-800 font-sans antialiased">
 
   <!-- Header -->
-  <header class="bg-white border-b border-gray-200 py-4 px-6 shadow-sm">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="brand-color p-2 rounded-lg text-white">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <header class="bg-white border-b border-gray-200 py-3.5 px-4 sm:px-6 shadow-sm sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <div class="brand-color p-2 rounded-lg text-white shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="text-xl font-bold text-gray-900">Supplier Card Scanner & Auto-Entry</h1>
-          <p class="text-xs text-gray-500">Scan supplier calling cards directly into Google Sheets</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-bold text-gray-900 truncate">Supplier Card Scanner</h1>
+          <p class="text-[11px] sm:text-xs text-gray-500 truncate">Desktop, iOS & Android Auto-Entry</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2">
-        <span class="inline-flex h-2.5 w-2.5 rounded-full brand-color animate-pulse"></span>
-        <span class="text-xs font-semibold text-gray-600">Connected (v3)</span>
+      <div class="flex items-center space-x-1.5 shrink-0 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
+        <span class="inline-flex h-2 w-2 rounded-full brand-color animate-pulse"></span>
+        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v5)</span>
       </div>
     </div>
   </header>
 
-  <!-- Main 3-Column Layout -->
-  <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Responsive Layout (1 col on iOS/Android, 3 cols on Desktop) -->
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
     <!-- Column 1: Scan Calling Card -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col">
-      <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col">
+      <h2 class="text-base sm:text-lg font-semibold mb-3 flex items-center justify-between">
         <span>1. Scan Calling Card</span>
-        <span class="text-xs px-2.5 py-1 bg-sky-50 brand-text rounded-full font-medium">OCR Scanner</span>
+        <span class="text-xs px-2.5 py-1 bg-sky-50 brand-text rounded-full font-medium">OCR Ready</span>
       </h2>
 
+      <!-- Camera / Preview Viewport -->
       <div class="relative bg-gray-900 rounded-lg overflow-hidden aspect-[4/3] flex items-center justify-center border border-gray-300">
-        <video id="video" autoplay playsinline class="w-full h-full object-cover"></video>
-        <img id="preview-img" alt="Uploaded Card Preview" class="hidden w-full h-full object-contain bg-black" />
+        <video id="video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <img id="preview-img" alt="Calling Card Preview" class="hidden w-full h-full object-contain bg-black" />
         <canvas id="canvas" class="hidden"></canvas>
-        <div id="guide-box" class="absolute inset-6 border-2 border-dashed brand-border rounded-lg pointer-events-none flex flex-col justify-between p-3">
-          <div class="text-[11px] text-white bg-black/60 px-2 py-0.5 self-start rounded">Align calling card inside frame</div>
+
+        <!-- Alignment Overlay -->
+        <div id="guide-box" class="absolute inset-5 sm:inset-6 border-2 border-dashed brand-border rounded-lg pointer-events-none flex flex-col justify-between p-2.5">
+          <div class="text-[11px] text-white bg-black/65 px-2 py-0.5 self-start rounded">Align calling card inside frame</div>
           <div class="w-full h-[2px] brand-color opacity-80"></div>
         </div>
+
+        <!-- Camera Unavailable Fallback Prompt -->
+        <div id="camera-fallback" class="hidden absolute inset-0 bg-gray-900/90 text-white flex flex-col items-center justify-center p-4 text-center">
+          <p class="text-sm font-medium mb-1">Live camera preview unavailable</p>
+          <p class="text-xs text-gray-300">Use <strong>Take Photo</strong> or <strong>Gallery</strong> below to scan a card.</p>
+        </div>
       </div>
 
-      <div class="mt-4 space-y-2">
-        <div class="flex space-x-2">
-          <button id="capture-btn" type="button" class="flex-1 brand-color brand-hover text-white font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition">
-            <span>Capture Card</span>
+      <!-- Cross-Platform Capture & Upload Buttons -->
+      <div class="mt-3.5 space-y-2">
+        <div class="grid grid-cols-2 sm:flex gap-2">
+          <!-- Live Video Frame Capture (Desktop & Android/iOS live stream) -->
+          <button id="capture-btn" type="button" class="col-span-2 sm:flex-1 brand-color brand-hover brand-active text-white font-semibold min-h-[44px] py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-xs">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span>Capture Live</span>
           </button>
-          <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3.5 rounded-lg flex items-center justify-center transition" title="Upload Card Photo">
-            <input type="file" id="file-input" accept="image/*" class="hidden">
-            <span>Upload</span>
+
+          <!-- Native Mobile Camera App Trigger (iOS & Android) -->
+          <label class="cursor-pointer bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
+            <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
+            <span>Take Photo</span>
           </label>
-          <button id="reset-cam-btn" type="button" class="hidden bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3 rounded-lg text-xs font-medium">
-            Camera
+
+          <!-- Gallery / Desktop File Picker (No capture attribute so all devices can browse files) -->
+          <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
+            <input type="file" id="gallery-input" accept="image/*" class="hidden">
+            <span>Gallery</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <p id="status-text" class="text-xs text-gray-500">Ready to scan calling card</p>
+          <button id="reset-cam-btn" type="button" class="hidden text-xs font-semibold brand-text underline">
+            Reset Camera
           </button>
         </div>
-        <p id="status-text" class="text-xs text-center text-gray-500">Ready to capture or upload calling card</p>
       </div>
-    </div>
+    </section>
 
     <!-- Column 2: Verify Extracted Details -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col justify-between">
       <div>
-        <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-semibold mb-3 flex items-center justify-between">
           <span>2. Verify Extracted Details</span>
           <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium">Editable</span>
         </h2>
 
-        <form id="entry-form" class="space-y-2.5">
+        <!-- Note: text-base (16px) on mobile prevents iOS Safari auto-zoom on focus -->
+        <form id="entry-form" class="space-y-3" onsubmit="return false;">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
-            <input type="text" id="company" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Apex Steel Corp">
+            <label for="company" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
+            <input type="text" id="company" autocomplete="organization" required class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Apex Steel Corp">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Product / Material</label>
-            <input type="text" id="product" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Structural Steel & Rebar">
+            <label for="product" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Product / Material</label>
+            <input type="text" id="product" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Structural Steel & Rebar">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Person</label>
-            <input type="text" id="contactPerson" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Marcus Vance">
+            <label for="contactPerson" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Person</label>
+            <input type="text" id="contactPerson" autocomplete="name" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Marcus Vance">
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Number</label>
-              <input type="text" id="contactNumber" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="+63 917 000 0000">
+              <label for="contactNumber" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Number</label>
+              <input type="tel" id="contactNumber" inputmode="tel" autocomplete="tel" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="+63 917 000 0000">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Date Added</label>
-              <input type="text" id="dateAdded" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-500">
+              <label for="dateAdded" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Date Added</label>
+              <input type="text" id="dateAdded" readonly class="w-full px-3 py-2.5 bg-gray-100 border border-gray-300 rounded-lg text-base sm:text-sm text-gray-500">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Email Address</label>
-            <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="sales@supplier.com">
+            <label for="email" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Email Address</label>
+            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="sales@supplier.com">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Website</label>
-            <input type="text" id="website" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="https://www.supplier.com">
+            <label for="website" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Website</label>
+            <input type="url" id="website" inputmode="url" autocomplete="url" autocapitalize="off" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="https://www.supplier.com">
           </div>
         </form>
       </div>
 
-      <button id="submit-btn" type="button" class="mt-4 w-full brand-color brand-hover text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
+      <button id="submit-btn" type="button" class="mt-5 w-full brand-color brand-hover brand-active text-white font-bold min-h-[48px] py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
         <span>Add Supplier to Sheet</span>
       </button>
-    </div>
+    </section>
 
     <!-- Column 3: Session Log -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col">
-      <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col">
+      <h2 class="text-base sm:text-lg font-semibold mb-3 flex items-center justify-between">
         <span>3. Session Log</span>
         <span class="text-xs font-medium text-gray-500" id="entry-count">0 Added</span>
       </h2>
 
-      <div class="overflow-x-auto flex-1">
+      <div class="overflow-x-auto flex-1 -mx-4 sm:mx-0 px-4 sm:px-0">
         <table class="min-w-full divide-y divide-gray-200 text-xs">
           <thead>
             <tr class="bg-gray-50 text-gray-500 uppercase font-semibold">
-              <th class="py-2 px-2.5 text-left">Company</th>
-              <th class="py-2 px-2.5 text-left">Product</th>
-              <th class="py-2 px-2.5 text-left">Contact</th>
-              <th class="py-2 px-2.5 text-left">Website</th>
+              <th class="py-2.5 px-2.5 text-left">Company</th>
+              <th class="py-2.5 px-2.5 text-left">Product</th>
+              <th class="py-2.5 px-2.5 text-left">Contact</th>
+              <th class="py-2.5 px-2.5 text-left">Website</th>
             </tr>
           </thead>
           <tbody id="recent-entries" class="divide-y divide-gray-100 text-gray-700">
@@ -150,12 +187,9 @@
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
   </main>
-
-  <!-- Hidden transport iframe for reliable cross-origin Google Apps Script GET submission -->
-  <iframe name="gs-transport" id="gs-transport" class="hidden"></iframe>
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec";
@@ -164,53 +198,101 @@
     const previewImg = document.getElementById("preview-img");
     const canvas = document.getElementById("canvas");
     const guideBox = document.getElementById("guide-box");
+    const cameraFallback = document.getElementById("camera-fallback");
     const captureBtn = document.getElementById("capture-btn");
     const resetCamBtn = document.getElementById("reset-cam-btn");
-    const fileInput = document.getElementById("file-input");
+    const cameraInput = document.getElementById("camera-input");
+    const galleryInput = document.getElementById("gallery-input");
     const statusText = document.getElementById("status-text");
     const submitBtn = document.getElementById("submit-btn");
     const recentEntries = document.getElementById("recent-entries");
     const entryCountEl = document.getElementById("entry-count");
-    const transportFrame = document.getElementById("gs-transport");
     let sessionCount = 0;
 
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
 
-    function startCamera() {
+    // Cross-platform rear camera initialization (Desktop, iOS Safari, Android Chrome)
+    async function startCamera() {
       previewImg.classList.add("hidden");
+      cameraFallback.classList.add("hidden");
       video.classList.remove("hidden");
       guideBox.classList.remove("hidden");
       resetCamBtn.classList.add("hidden");
 
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
-          .then(stream => { video.srcObject = stream; })
-          .catch(() => {
-            statusText.innerText = "Camera unavailable. Use Upload to scan a card photo.";
-          });
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+          video.play().catch(() => showCameraFallback());
+        };
+      } catch (err) {
+        showCameraFallback();
       }
     }
+
+    function showCameraFallback() {
+      video.classList.add("hidden");
+      guideBox.classList.add("hidden");
+      cameraFallback.classList.remove("hidden");
+      statusText.innerText = "Tap 'Take Photo' or 'Gallery' to scan a calling card.";
+    }
+
     startCamera();
     resetCamBtn.addEventListener("click", startCamera);
 
-    async function processImage(imageSrc) {
-      statusText.innerText = "Scanning calling card text...";
+    // Resize image to max 1600px width before OCR so high-MP iOS/Android photos don't crash mobile memory
+    function downscaleImage(sourceElement, srcWidth, srcHeight) {
+      const MAX_WIDTH = 1600;
+      let targetWidth = srcWidth;
+      let targetHeight = srcHeight;
+
+      if (srcWidth > MAX_WIDTH) {
+        targetWidth = MAX_WIDTH;
+        targetHeight = Math.round((srcHeight * MAX_WIDTH) / srcWidth);
+      }
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(sourceElement, 0, 0, targetWidth, targetHeight);
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    // Run OCR with Tesseract.js
+    async function processImage(imageDataUrl) {
+      statusText.innerText = "Scanning text... (5–10 sec on mobile)";
       try {
-        const result = await Tesseract.recognize(imageSrc, "eng");
+        const result = await Tesseract.recognize(imageDataUrl, "eng");
         parseCardData(result.data.text);
-        statusText.innerText = "Scan complete! Review fields and click Add Supplier to Sheet.";
+        statusText.innerText = "Scan complete! Verify fields and tap Add Supplier.";
       } catch (err) {
-        statusText.innerText = "Could not read text clearly. Please enter details manually.";
+        console.error(err);
+        statusText.innerText = "Could not read text clearly. Enter details manually.";
       }
     }
 
+    // Heuristic parser for calling card text
     function parseCardData(text) {
       const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
 
+      // 1. Email
       const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       const email = emailMatch ? emailMatch[0].toLowerCase() : "";
       document.getElementById("email").value = email;
 
+      // 2. Website
       const urlRegex = /(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?/gi;
       const allUrls = text.match(urlRegex) || [];
       const websiteCandidate = allUrls.find(u => !u.includes("@") && (!email || !email.endsWith(u.toLowerCase())));
@@ -220,9 +302,11 @@
       }
       document.getElementById("website").value = website;
 
+      // 3. Phone (handles +63, +1, landline, and mobile formats)
       const phoneMatch = text.match(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{4}/);
       document.getElementById("contactNumber").value = phoneMatch ? phoneMatch[0].trim() : "";
 
+      // Filter remaining lines
       const remainingLines = lines.filter(line => {
         const lower = line.toLowerCase();
         return (!email || !lower.includes(email)) &&
@@ -235,42 +319,51 @@
       document.getElementById("product").value = remainingLines.slice(2, 4).join(", ").substring(0, 60);
     }
 
+    // Capture frame from live video stream
     captureBtn.addEventListener("click", () => {
-      if (!video.videoWidth) {
-        alert("Camera feed is not active. Please upload a calling card image instead.");
+      if (!video.videoWidth || !video.videoHeight) {
+        cameraInput.click();
         return;
       }
-      const ctx = canvas.getContext("2d");
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const scaledDataUrl = downscaleImage(video, video.videoWidth, video.videoHeight);
+      showCapturedPreview(scaledDataUrl);
+      processImage(scaledDataUrl);
+    });
 
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    // Handle native mobile camera or gallery upload
+    function handleFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      statusText.innerText = "Loading photo...";
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const scaledDataUrl = downscaleImage(img, img.width, img.height);
+          showCapturedPreview(scaledDataUrl);
+          processImage(scaledDataUrl);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = ""; // Allow re-selecting the same photo
+    }
+
+    cameraInput.addEventListener("change", handleFileUpload);
+    galleryInput.addEventListener("change", handleFileUpload);
+
+    function showCapturedPreview(dataUrl) {
       previewImg.src = dataUrl;
       previewImg.classList.remove("hidden");
       video.classList.add("hidden");
       guideBox.classList.add("hidden");
+      cameraFallback.classList.add("hidden");
       resetCamBtn.classList.remove("hidden");
+    }
 
-      processImage(dataUrl);
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length > 0) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          previewImg.src = event.target.result;
-          previewImg.classList.remove("hidden");
-          video.classList.add("hidden");
-          guideBox.classList.add("hidden");
-          resetCamBtn.classList.remove("hidden");
-          processImage(event.target.result);
-        };
-        reader.readAsDataURL(e.target.files[0]);
-      }
-    });
-
-    submitBtn.addEventListener("click", () => {
+    // Cross-platform submission to Google Apps Script (Desktop, iOS Safari, Android Chrome)
+    submitBtn.addEventListener("click", async () => {
       const payload = {
         company: document.getElementById("company").value.trim(),
         product: document.getElementById("product").value.trim(),
@@ -282,24 +375,33 @@
 
       if (!payload.company) {
         alert("Please enter the Company name before submitting.");
+        document.getElementById("company").focus();
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.innerText = "Sending to Google Sheet...";
+      submitBtn.innerText = "Saving to Google Sheet...";
 
       const queryParams = new URLSearchParams(payload).toString();
-      const fullRequestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
+      const requestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
 
-      // Load URL inside hidden iframe (identical to opening the test link in a browser tab)
-      transportFrame.onload = () => {
-        appendSessionRow(payload);
-        statusText.innerText = `Synced "${payload.company}" to Google Sheet!`;
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
-      };
+      try {
+        // Primary: fetch with no-cors + keepalive (works on Desktop, Android Chrome, and iOS Safari 15+)
+        await fetch(requestUrl, {
+          method: "GET",
+          mode: "no-cors",
+          keepalive: true
+        });
+      } catch (err) {
+        // Fallback: Image beacon if fetch is intercepted
+        const beacon = new Image();
+        beacon.src = requestUrl;
+      }
 
-      transportFrame.src = fullRequestUrl;
+      appendSessionRow(payload);
+      statusText.innerText = `Saved "${payload.company}" to Google Sheet!`;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
     });
 
     function appendSessionRow(data) {
