@@ -39,7 +39,7 @@
       </div>
       <div class="flex items-center space-x-1.5 shrink-0 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
         <span class="inline-flex h-2 w-2 rounded-full brand-color animate-pulse"></span>
-        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v5)</span>
+        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v6)</span>
       </div>
     </div>
   </header>
@@ -76,7 +76,7 @@
       <!-- Cross-Platform Capture & Upload Buttons -->
       <div class="mt-3.5 space-y-2">
         <div class="grid grid-cols-2 sm:flex gap-2">
-          <!-- Live Video Frame Capture (Desktop & Android/iOS live stream) -->
+          <!-- Live Video Frame Capture -->
           <button id="capture-btn" type="button" class="col-span-2 sm:flex-1 brand-color brand-hover brand-active text-white font-semibold min-h-[44px] py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-xs">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
@@ -85,13 +85,13 @@
             <span>Capture Live</span>
           </button>
 
-          <!-- Native Mobile Camera App Trigger (iOS & Android) -->
+          <!-- Native Mobile Camera App Trigger -->
           <label class="cursor-pointer bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
             <span>Take Photo</span>
           </label>
 
-          <!-- Gallery / Desktop File Picker (No capture attribute so all devices can browse files) -->
+          <!-- Gallery / Desktop File Picker -->
           <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="gallery-input" accept="image/*" class="hidden">
             <span>Gallery</span>
@@ -115,7 +115,6 @@
           <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium">Editable</span>
         </h2>
 
-        <!-- Note: text-base (16px) on mobile prevents iOS Safari auto-zoom on focus -->
         <form id="entry-form" class="space-y-3" onsubmit="return false;">
           <div>
             <label for="company" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
@@ -252,7 +251,7 @@
     startCamera();
     resetCamBtn.addEventListener("click", startCamera);
 
-    // Resize image to max 1600px width before OCR so high-MP iOS/Android photos don't crash mobile memory
+    // Resize image to max 1600px width before OCR to prevent mobile browser memory crashes
     function downscaleImage(sourceElement, srcWidth, srcHeight) {
       const MAX_WIDTH = 1600;
       let targetWidth = srcWidth;
@@ -347,7 +346,7 @@
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
-      e.target.value = ""; // Allow re-selecting the same photo
+      e.target.value = "";
     }
 
     cameraInput.addEventListener("change", handleFileUpload);
@@ -362,8 +361,8 @@
       resetCamBtn.classList.remove("hidden");
     }
 
-    // Cross-platform submission to Google Apps Script (Desktop, iOS Safari, Android Chrome)
-    submitBtn.addEventListener("click", async () => {
+    // Cross-platform Image Beacon submission (Desktop, iOS Safari, Android Chrome)
+    submitBtn.addEventListener("click", () => {
       const payload = {
         company: document.getElementById("company").value.trim(),
         product: document.getElementById("product").value.trim(),
@@ -385,23 +384,23 @@
       const queryParams = new URLSearchParams(payload).toString();
       const requestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
 
-      try {
-        // Primary: fetch with no-cors + keepalive (works on Desktop, Android Chrome, and iOS Safari 15+)
-        await fetch(requestUrl, {
-          method: "GET",
-          mode: "no-cors",
-          keepalive: true
-        });
-      } catch (err) {
-        // Fallback: Image beacon if fetch is intercepted
-        const beacon = new Image();
-        beacon.src = requestUrl;
-      }
+      let finished = false;
+      const finalize = (msg) => {
+        if (finished) return;
+        finished = true;
+        appendSessionRow(payload);
+        statusText.innerText = msg;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
+      };
 
-      appendSessionRow(payload);
-      statusText.innerText = `Saved "${payload.company}" to Google Sheet!`;
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
+      const img = new Image();
+      img.referrerPolicy = "no-referrer";
+      img.onload = () => finalize(`Saved "${payload.company}" to Google Sheet!`);
+      img.onerror = () => finalize(`Sent "${payload.company}" to Google Sheet!`);
+      img.src = requestUrl;
+
+      setTimeout(() => finalize(`Submitted "${payload.company}" to Google Sheet!`), 4000);
     });
 
     function appendSessionRow(data) {
