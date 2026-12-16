@@ -1,170 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Supplier Card Scanner & Auto-Entry System</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .brand-color { background-color: #50c7e9; }
-    .brand-hover:hover { background-color: #3bb6d9; }
-    .brand-text { color: #50c7e9; }
-    .brand-border { border-color: #50c7e9; }
-    .brand-ring:focus { --tw-ring-color: #50c7e9; }
-  </style>
-</head>
-<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
-
-  <!-- Header -->
-  <header class="bg-white border-b border-gray-200 py-4 px-6 shadow-sm">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="brand-color p-2 rounded-lg text-white">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-xl font-bold text-gray-900">Supplier Card Scanner & Auto-Entry</h1>
-          <p class="text-xs text-gray-500">Scan supplier calling cards directly into Google Sheets</p>
-        </div>
-      </div>
-      <div class="flex items-center space-x-2">
-        <span id="connection-dot" class="inline-flex h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-        <span id="connection-label" class="text-xs font-semibold text-gray-600">Demo Mode (Add Webhook URL)</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Layout -->
-  <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-    <!-- Column 1: Camera & Card Upload -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col">
-      <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
-        <span>1. Scan Calling Card</span>
-        <span class="text-xs px-2.5 py-1 bg-sky-50 brand-text rounded-full font-medium">OCR Scanner</span>
-      </h2>
-
-      <div class="relative bg-gray-900 rounded-lg overflow-hidden aspect-[4/3] flex items-center justify-center border border-gray-300">
-        <video id="video" autoplay playsinline class="w-full h-full object-cover"></video>
-        <img id="preview-img" alt="Uploaded Card Preview" class="hidden w-full h-full object-contain bg-black" />
-        <canvas id="canvas" class="hidden"></canvas>
-        <div id="guide-box" class="absolute inset-6 border-2 border-dashed brand-border rounded-lg pointer-events-none flex flex-col justify-between p-3">
-          <div class="text-[11px] text-white bg-black/60 px-2 py-0.5 self-start rounded">Align calling card inside frame</div>
-          <div class="w-full h-[2px] brand-color opacity-80"></div>
-        </div>
-      </div>
-
-      <div class="mt-4 space-y-2">
-        <div class="flex space-x-2">
-          <button id="capture-btn" type="button" class="flex-1 brand-color brand-hover text-white font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-            </svg>
-            <span>Capture Card</span>
-          </button>
-          <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3.5 rounded-lg flex items-center justify-center transition" title="Upload Card Photo">
-            <input type="file" id="file-input" accept="image/*" class="hidden">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-            </svg>
-          </label>
-          <button id="reset-cam-btn" type="button" class="hidden bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3 rounded-lg text-xs font-medium">
-            Camera
-          </button>
-        </div>
-        <p id="status-text" class="text-xs text-center text-gray-500">Ready to capture or upload calling card</p>
-      </div>
-    </div>
-
-    <!-- Column 2: Verified Supplier Form -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
-      <div>
-        <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
-          <span>2. Verify Extracted Details</span>
-          <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium" id="confidence-badge">Editable</span>
-        </h2>
-
-        <form id="entry-form" class="space-y-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
-            <input type="text" id="company" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Apex Steel Corp">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Product / Material</label>
-            <input type="text" id="product" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Structural Steel & Rebar">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Person</label>
-            <input type="text" id="contactPerson" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="e.g. Marcus Vance">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Number</label>
-              <input type="text" id="contactNumber" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="+63 917 000 0000">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Date Added</label>
-              <input type="text" id="dateAdded" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-500">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Email Address</label>
-            <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="sales@supplier.com">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Website</label>
-            <input type="text" id="website" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-sm" placeholder="https://www.supplier.com">
-          </div>
-        </form>
-      </div>
-
-      <button id="submit-btn" type="button" class="mt-4 w-full brand-color brand-hover text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-        </svg>
-        <span>Add Supplier to Sheet</span>
-      </button>
-    </div>
-
-    <!-- Column 3: Session Entries Log -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col">
-      <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
-        <span>3. Session Log</span>
-        <span class="text-xs font-medium text-gray-500" id="entry-count">0 Added</span>
-      </h2>
-
-      <div class="overflow-x-auto flex-1">
-        <table class="min-w-full divide-y divide-gray-200 text-xs">
-          <thead>
-            <tr class="bg-gray-50 text-gray-500 uppercase font-semibold">
-              <th class="py-2 px-2.5 text-left">Company</th>
-              <th class="py-2 px-2.5 text-left">Product</th>
-              <th class="py-2 px-2.5 text-left">Website</th>
-            </tr>
-          </thead>
-          <tbody id="recent-entries" class="divide-y divide-gray-100 text-gray-700">
-            <tr id="empty-row">
-              <td colspan="3" class="py-8 text-center text-gray-400">Scanned suppliers submitted in this session will appear here.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </main>
-
   <script>
-    // =========================================================================
-    // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
-    // =========================================================================
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec";
 
     const video = document.getElementById("video");
@@ -182,7 +16,7 @@
 
     // Set initial connection indicator & today's date
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
-    if (WEB_APP_URL !== "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec" && WEB_APP_URL.startsWith("https://")) {
+    if (WEB_APP_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE" && WEB_APP_URL.startsWith("https://")) {
       document.getElementById("connection-dot").className = "inline-flex h-2.5 w-2.5 rounded-full brand-color animate-pulse";
       document.getElementById("connection-label").innerText = "Connected to Google Sheets";
     }
@@ -316,7 +150,7 @@
       submitBtn.innerText = "Saving to Google Sheet...";
 
       try {
-        if (WEB_APP_URL === "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec") {
+        if (WEB_APP_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
           await new Promise(resolve => setTimeout(resolve, 500));
           appendSessionRow(payload);
           alert("Saved in Demo Mode! Paste your Apps Script Web App URL into WEB_APP_URL to sync live.");
@@ -363,5 +197,3 @@
       return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
   </script>
-</body>
-</html>
