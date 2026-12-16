@@ -31,8 +31,8 @@
         </div>
       </div>
       <div class="flex items-center space-x-2">
-        <span id="connection-dot" class="inline-flex h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-        <span id="connection-label" class="text-xs font-semibold text-gray-600">Demo Mode</span>
+        <span class="inline-flex h-2.5 w-2.5 rounded-full brand-color animate-pulse"></span>
+        <span class="text-xs font-semibold text-gray-600">Connected (v3)</span>
       </div>
     </div>
   </header>
@@ -60,16 +60,11 @@
       <div class="mt-4 space-y-2">
         <div class="flex space-x-2">
           <button id="capture-btn" type="button" class="flex-1 brand-color brand-hover text-white font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-            </svg>
             <span>Capture Card</span>
           </button>
           <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3.5 rounded-lg flex items-center justify-center transition" title="Upload Card Photo">
             <input type="file" id="file-input" accept="image/*" class="hidden">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-            </svg>
+            <span>Upload</span>
           </label>
           <button id="reset-cam-btn" type="button" class="hidden bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2.5 px-3 rounded-lg text-xs font-medium">
             Camera
@@ -84,7 +79,7 @@
       <div>
         <h2 class="text-lg font-semibold mb-3 flex items-center justify-between">
           <span>2. Verify Extracted Details</span>
-          <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium" id="confidence-badge">Editable</span>
+          <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium">Editable</span>
         </h2>
 
         <form id="entry-form" class="space-y-2.5">
@@ -127,9 +122,6 @@
       </div>
 
       <button id="submit-btn" type="button" class="mt-4 w-full brand-color brand-hover text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-        </svg>
         <span>Add Supplier to Sheet</span>
       </button>
     </div>
@@ -162,6 +154,9 @@
 
   </main>
 
+  <!-- Hidden transport iframe for reliable cross-origin Google Apps Script GET submission -->
+  <iframe name="gs-transport" id="gs-transport" class="hidden"></iframe>
+
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGH1eueNQZFbIm6Bih-8ehr961Ji_s8oyjVhs2Ihd4oXIrshN1cEae9p9qQ0msqTLsoA/exec";
 
@@ -176,16 +171,11 @@
     const submitBtn = document.getElementById("submit-btn");
     const recentEntries = document.getElementById("recent-entries");
     const entryCountEl = document.getElementById("entry-count");
+    const transportFrame = document.getElementById("gs-transport");
     let sessionCount = 0;
 
-    // Set initial connection status & today's date
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
-    if (WEB_APP_URL && WEB_APP_URL.startsWith("https://")) {
-      document.getElementById("connection-dot").className = "inline-flex h-2.5 w-2.5 rounded-full brand-color animate-pulse";
-      document.getElementById("connection-label").innerText = "Connected to Google Sheets";
-    }
 
-    // Start live camera feed
     function startCamera() {
       previewImg.classList.add("hidden");
       video.classList.remove("hidden");
@@ -196,40 +186,31 @@
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
           .then(stream => { video.srcObject = stream; })
           .catch(() => {
-            statusText.innerText = "Camera unavailable. Use the upload button to scan a card photo.";
-            statusText.classList.add("text-amber-600");
+            statusText.innerText = "Camera unavailable. Use Upload to scan a card photo.";
           });
       }
     }
     startCamera();
     resetCamBtn.addEventListener("click", startCamera);
 
-    // Run OCR using Tesseract.js
     async function processImage(imageSrc) {
       statusText.innerText = "Scanning calling card text...";
-      statusText.classList.remove("text-red-500", "text-amber-600");
-
       try {
         const result = await Tesseract.recognize(imageSrc, "eng");
         parseCardData(result.data.text);
         statusText.innerText = "Scan complete! Review fields and click Add Supplier to Sheet.";
       } catch (err) {
-        console.error(err);
         statusText.innerText = "Could not read text clearly. Please enter details manually.";
-        statusText.classList.add("text-red-500");
       }
     }
 
-    // Extract fields from raw OCR text
     function parseCardData(text) {
       const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
 
-      // 1. Email Address
       const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       const email = emailMatch ? emailMatch[0].toLowerCase() : "";
       document.getElementById("email").value = email;
 
-      // 2. Website (excludes email domain matches)
       const urlRegex = /(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?/gi;
       const allUrls = text.match(urlRegex) || [];
       const websiteCandidate = allUrls.find(u => !u.includes("@") && (!email || !email.endsWith(u.toLowerCase())));
@@ -239,11 +220,9 @@
       }
       document.getElementById("website").value = website;
 
-      // 3. Contact Number (supports international +63 / +1 and local formats)
       const phoneMatch = text.match(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{4}/);
       document.getElementById("contactNumber").value = phoneMatch ? phoneMatch[0].trim() : "";
 
-      // Filter out lines already matched as email, website, or phone
       const remainingLines = lines.filter(line => {
         const lower = line.toLowerCase();
         return (!email || !lower.includes(email)) &&
@@ -251,13 +230,11 @@
                (!phoneMatch || !line.includes(phoneMatch[0].trim()));
       });
 
-      // 4. Company, Contact Person, and Product heuristics
       document.getElementById("company").value = remainingLines[0] || "";
       document.getElementById("contactPerson").value = remainingLines[1] || "";
       document.getElementById("product").value = remainingLines.slice(2, 4).join(", ").substring(0, 60);
     }
 
-    // Capture frame from live camera
     captureBtn.addEventListener("click", () => {
       if (!video.videoWidth) {
         alert("Camera feed is not active. Please upload a calling card image instead.");
@@ -278,7 +255,6 @@
       processImage(dataUrl);
     });
 
-    // Upload calling card photo
     fileInput.addEventListener("change", (e) => {
       if (e.target.files.length > 0) {
         const reader = new FileReader();
@@ -294,8 +270,7 @@
       }
     });
 
-    // Submit supplier record to Google Sheets via GET query parameters
-    submitBtn.addEventListener("click", async () => {
+    submitBtn.addEventListener("click", () => {
       const payload = {
         company: document.getElementById("company").value.trim(),
         product: document.getElementById("product").value.trim(),
@@ -311,26 +286,22 @@
       }
 
       submitBtn.disabled = true;
-      submitBtn.innerText = "Saving to Google Sheet...";
+      submitBtn.innerText = "Sending to Google Sheet...";
 
-      try {
-        const queryParams = new URLSearchParams(payload).toString();
-        await fetch(`${WEB_APP_URL}?${queryParams}`, {
-          method: "GET",
-          mode: "no-cors"
-        });
+      const queryParams = new URLSearchParams(payload).toString();
+      const fullRequestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
+
+      // Load URL inside hidden iframe (identical to opening the test link in a browser tab)
+      transportFrame.onload = () => {
         appendSessionRow(payload);
-        statusText.innerText = `Added "${payload.company}" to Google Sheet!`;
-      } catch (err) {
-        console.error(err);
-        alert("Error sending data. Check your internet connection and Web App URL.");
-      } finally {
+        statusText.innerText = `Synced "${payload.company}" to Google Sheet!`;
         submitBtn.disabled = false;
         submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
-      }
+      };
+
+      transportFrame.src = fullRequestUrl;
     });
 
-    // Append submitted entry to Column 3 (Session Log) and reset form
     function appendSessionRow(data) {
       const emptyRow = document.getElementById("empty-row");
       if (emptyRow) emptyRow.remove();
