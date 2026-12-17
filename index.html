@@ -39,7 +39,7 @@
       </div>
       <div class="flex items-center space-x-1.5 shrink-0 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
         <span class="inline-flex h-2 w-2 rounded-full brand-color animate-pulse"></span>
-        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v8)</span>
+        <span class="text-[11px] sm:text-xs font-semibold text-gray-700">Live (v9)</span>
       </div>
     </div>
   </header>
@@ -76,7 +76,6 @@
       <!-- Cross-Platform Capture & Upload Buttons -->
       <div class="mt-3.5 space-y-2">
         <div class="grid grid-cols-2 sm:flex gap-2">
-          <!-- Live Video Frame Capture -->
           <button id="capture-btn" type="button" class="col-span-2 sm:flex-1 brand-color brand-hover brand-active text-white font-semibold min-h-[44px] py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-xs">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
@@ -85,13 +84,11 @@
             <span>Capture Live</span>
           </button>
 
-          <!-- Native Mobile Camera App Trigger (iOS & Android) -->
           <label class="cursor-pointer bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
             <span>Take Photo</span>
           </label>
 
-          <!-- Gallery / Desktop File Picker -->
           <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
             <input type="file" id="gallery-input" accept="image/*" class="hidden">
             <span>Gallery</span>
@@ -118,7 +115,7 @@
         <form id="entry-form" class="space-y-3" onsubmit="return false;">
           <div>
             <label for="company" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
-            <input type="text" id="company" autocomplete="organization" required class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Apex Steel Corp">
+            <input type="text" id="company" autocomplete="organization" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Apex Steel Corp">
           </div>
 
           <div>
@@ -210,7 +207,6 @@
 
     document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
 
-    // Cross-platform rear camera initialization (Desktop, iOS Safari, Android Chrome)
     async function startCamera() {
       previewImg.classList.add("hidden");
       cameraFallback.classList.add("hidden");
@@ -247,7 +243,6 @@
     startCamera();
     resetCamBtn.addEventListener("click", startCamera);
 
-    // Resize high-MP mobile images to max 1400px width before OCR
     function downscaleImage(sourceElement, srcWidth, srcHeight) {
       const MAX_WIDTH = 1400;
       let targetWidth = srcWidth;
@@ -265,7 +260,6 @@
       return canvas.toDataURL("image/jpeg", 0.85);
     }
 
-    // Run OCR with Tesseract.js
     async function processImage(imageDataUrl) {
       statusText.innerText = "Scanning text... (5–10 sec on mobile)";
       try {
@@ -278,7 +272,6 @@
       }
     }
 
-    // Heuristic parser for calling card text
     function parseCardData(text) {
       const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
 
@@ -310,7 +303,6 @@
       document.getElementById("product").value = remainingLines.slice(2, 4).join(", ").substring(0, 60);
     }
 
-    // Capture frame from live video stream
     captureBtn.addEventListener("click", () => {
       if (!video.videoWidth || !video.videoHeight) {
         cameraInput.click();
@@ -321,7 +313,6 @@
       processImage(scaledDataUrl);
     });
 
-    // Handle native mobile camera or gallery upload
     function handleFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -353,64 +344,53 @@
       resetCamBtn.classList.remove("hidden");
     }
 
-    // Universal Mobile + Desktop Submission (Native Form GET + Direct Fallback Link)
-    submitBtn.addEventListener("click", () => {
-      const payload = {
-        company: document.getElementById("company").value.trim(),
-        product: document.getElementById("product").value.trim(),
-        contactPerson: document.getElementById("contactPerson").value.trim(),
-        contactNumber: document.getElementById("contactNumber").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        website: document.getElementById("website").value.trim()
-      };
+    // Diagnostic-ready Click Handler (alerts if ANY JS error occurs on mobile)
+    submitBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      try {
+        const companyEl = document.getElementById("company");
+        const company = companyEl ? companyEl.value.trim() : "";
 
-      if (!payload.company) {
-        alert("Please enter the Company name before submitting.");
-        document.getElementById("company").focus();
-        return;
+        if (!company) {
+          alert("Please enter the Company name first.");
+          if (companyEl) companyEl.focus();
+          return;
+        }
+
+        const payload = {
+          company: company,
+          product: (document.getElementById("product")?.value || "").trim(),
+          contactPerson: (document.getElementById("contactPerson")?.value || "").trim(),
+          contactNumber: (document.getElementById("contactNumber")?.value || "").trim(),
+          email: (document.getElementById("email")?.value || "").trim(),
+          website: (document.getElementById("website")?.value || "").trim()
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Sending...";
+
+        const queryParams = new URLSearchParams(payload).toString();
+        const requestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
+
+        // 1. Fire Image beacon (fastest & works across iOS/Android)
+        const img = new Image();
+        img.src = requestUrl;
+
+        // 2. Also fire via fetch (no-cors) as backup
+        if (window.fetch) {
+          fetch(requestUrl, { method: "GET", mode: "no-cors" }).catch(() => {});
+        }
+
+        // 3. Immediately update UI & show direct link
+        appendSessionRow(payload);
+        statusText.innerHTML = `Sent <b>${escapeHtml(payload.company)}</b>! <a href="${requestUrl}" target="_blank" rel="noopener" class="underline font-semibold text-sky-600">Tap here if not in sheet</a>`;
+      } catch (err) {
+        alert("Mobile Error: " + err.message);
+        statusText.innerText = "Error: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
       }
-
-      submitBtn.disabled = true;
-      submitBtn.innerText = "Saving to Google Sheet...";
-
-      const queryParams = new URLSearchParams(payload).toString();
-      const requestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
-
-      // 1. Create or reuse a hidden iframe for native form submission
-      let iframe = document.getElementById("hidden-gs-frame");
-      if (!iframe) {
-        iframe = document.createElement("iframe");
-        iframe.id = "hidden-gs-frame";
-        iframe.name = "hidden-gs-frame";
-        iframe.style.display = "none";
-        document.body.appendChild(iframe);
-      }
-
-      // 2. Build a native HTML <form> (bypasses JS fetch/Image/CORB blocks on iOS & Android)
-      const form = document.createElement("form");
-      form.method = "GET";
-      form.action = WEB_APP_URL;
-      form.target = "hidden-gs-frame";
-      form.style.display = "none";
-
-      Object.entries(payload).forEach(([key, value]) => {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = value;
-        form.appendChild(input);
-      });
-
-      document.body.appendChild(form);
-      form.submit();
-      form.remove();
-
-      // 3. Update Session Log and provide a one-tap force-save fallback link
-      appendSessionRow(payload);
-      statusText.innerHTML = `Sent "${escapeHtml(payload.company)}"! If it doesn't appear, <a href="${requestUrl}" target="_blank" rel="noopener" class="underline font-semibold text-sky-600">tap here to force-save</a>.`;
-
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
     });
 
     function appendSessionRow(data) {
