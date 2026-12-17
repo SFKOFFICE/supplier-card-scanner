@@ -44,7 +44,7 @@
     </div>
   </header>
 
-  <!-- Main Responsive Layout (1 col on iOS/Android, 3 cols on Desktop) -->
+  <!-- Main Responsive Layout -->
   <main class="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
     <!-- Column 1: Scan Calling Card -->
@@ -76,4 +76,343 @@
       <!-- Cross-Platform Capture & Upload Buttons -->
       <div class="mt-3.5 space-y-2">
         <div class="grid grid-cols-2 sm:flex gap-2">
-          <button id="capture-btn"
+          <button id="capture-btn" type="button" class="col-span-2 sm:flex-1 brand-color brand-hover brand-active text-white font-semibold min-h-[44px] py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-xs">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span>Capture Live</span>
+          </button>
+
+          <label class="cursor-pointer bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
+            <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
+            <span>Take Photo</span>
+          </label>
+
+          <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium min-h-[44px] py-2.5 px-3 rounded-lg flex items-center justify-center space-x-1.5 text-xs sm:text-sm transition">
+            <input type="file" id="gallery-input" accept="image/*" class="hidden">
+            <span>Gallery</span>
+          </label>
+        </div>
+
+        <div class="flex items-start justify-between gap-2 pt-1">
+          <p id="status-text" class="text-xs text-gray-500">Ready to scan calling card</p>
+          <button id="reset-cam-btn" type="button" class="hidden shrink-0 text-xs font-semibold brand-text underline">
+            Reset Camera
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: Verify Extracted Details -->
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col justify-between">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold mb-3 flex items-center justify-between">
+          <span>2. Verify Extracted Details</span>
+          <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-medium">Editable</span>
+        </h2>
+
+        <form id="entry-form" class="space-y-3" onsubmit="return false;">
+          <div>
+            <label for="company" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Company *</label>
+            <input type="text" id="company" autocomplete="organization" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Apex Steel Corp">
+          </div>
+
+          <div>
+            <label for="product" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Product / Material</label>
+            <input type="text" id="product" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Structural Steel & Rebar">
+          </div>
+
+          <div>
+            <label for="contactPerson" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Person</label>
+            <input type="text" id="contactPerson" autocomplete="name" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="e.g. Marcus Vance">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="contactNumber" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contact Number</label>
+              <input type="tel" id="contactNumber" inputmode="tel" autocomplete="tel" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="+63 917 000 0000">
+            </div>
+            <div>
+              <label for="dateAdded" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Date Added</label>
+              <input type="text" id="dateAdded" readonly class="w-full px-3 py-2.5 bg-gray-100 border border-gray-300 rounded-lg text-base sm:text-sm text-gray-500">
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Email Address</label>
+            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="sales@supplier.com">
+          </div>
+
+          <div>
+            <label for="website" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Website</label>
+            <input type="url" id="website" inputmode="url" autocomplete="url" autocapitalize="off" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 brand-ring text-base sm:text-sm" placeholder="https://www.supplier.com">
+          </div>
+        </form>
+      </div>
+
+      <button id="submit-btn" type="button" class="mt-5 w-full brand-color brand-hover brand-active text-white font-bold min-h-[48px] py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-sm">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Add Supplier to Sheet</span>
+      </button>
+    </section>
+
+    <!-- Column 3: Session Log -->
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col">
+      <h2 class="text-base sm:text-lg font-semibold mb-3 flex items-center justify-between">
+        <span>3. Session Log</span>
+        <span class="text-xs font-medium text-gray-500" id="entry-count">0 Added</span>
+      </h2>
+
+      <div class="overflow-x-auto flex-1 -mx-4 sm:mx-0 px-4 sm:px-0">
+        <table class="min-w-full divide-y divide-gray-200 text-xs">
+          <thead>
+            <tr class="bg-gray-50 text-gray-500 uppercase font-semibold">
+              <th class="py-2.5 px-2.5 text-left">Company</th>
+              <th class="py-2.5 px-2.5 text-left">Product</th>
+              <th class="py-2.5 px-2.5 text-left">Contact</th>
+              <th class="py-2.5 px-2.5 text-left">Website</th>
+            </tr>
+          </thead>
+          <tbody id="recent-entries" class="divide-y divide-gray-100 text-gray-700">
+            <tr id="empty-row">
+              <td colspan="4" class="py-8 text-center text-gray-400">Scanned suppliers submitted in this session will appear here.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzIt9nNiCldcWVRA0te4noAjDlv4ej8NFNJxl-2PnGY0AYnlN1aPoa1ubCrQhIocdfn/exec";
+
+    const video = document.getElementById("video");
+    const previewImg = document.getElementById("preview-img");
+    const canvas = document.getElementById("canvas");
+    const guideBox = document.getElementById("guide-box");
+    const cameraFallback = document.getElementById("camera-fallback");
+    const captureBtn = document.getElementById("capture-btn");
+    const resetCamBtn = document.getElementById("reset-cam-btn");
+    const cameraInput = document.getElementById("camera-input");
+    const galleryInput = document.getElementById("gallery-input");
+    const statusText = document.getElementById("status-text");
+    const submitBtn = document.getElementById("submit-btn");
+    const recentEntries = document.getElementById("recent-entries");
+    const entryCountEl = document.getElementById("entry-count");
+    let sessionCount = 0;
+
+    document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
+
+    async function startCamera() {
+      previewImg.classList.add("hidden");
+      cameraFallback.classList.add("hidden");
+      video.classList.remove("hidden");
+      guideBox.classList.remove("hidden");
+      resetCamBtn.classList.add("hidden");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+          video.play().catch(() => showCameraFallback());
+        };
+      } catch (err) {
+        showCameraFallback();
+      }
+    }
+
+    function showCameraFallback() {
+      video.classList.add("hidden");
+      guideBox.classList.add("hidden");
+      cameraFallback.classList.remove("hidden");
+      statusText.innerText = "Tap 'Take Photo' or 'Gallery' to scan a calling card.";
+    }
+
+    startCamera();
+    resetCamBtn.addEventListener("click", startCamera);
+
+    function downscaleImage(sourceElement, srcWidth, srcHeight) {
+      const MAX_WIDTH = 1400;
+      let targetWidth = srcWidth;
+      let targetHeight = srcHeight;
+
+      if (srcWidth > MAX_WIDTH) {
+        targetWidth = MAX_WIDTH;
+        targetHeight = Math.round((srcHeight * MAX_WIDTH) / srcWidth);
+      }
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(sourceElement, 0, 0, targetWidth, targetHeight);
+      return canvas.toDataURL("image/jpeg", 0.85);
+    }
+
+    async function processImage(imageDataUrl) {
+      statusText.innerText = "Scanning text... (5–10 sec on mobile)";
+      try {
+        const result = await Tesseract.recognize(imageDataUrl, "eng");
+        parseCardData(result.data.text);
+        statusText.innerText = "Scan complete! Verify fields and tap Add Supplier.";
+      } catch (err) {
+        console.error(err);
+        statusText.innerText = "Could not read text clearly. Enter details manually.";
+      }
+    }
+
+    function parseCardData(text) {
+      const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
+
+      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const email = emailMatch ? emailMatch[0].toLowerCase() : "";
+      document.getElementById("email").value = email;
+
+      const urlRegex = /(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?/gi;
+      const allUrls = text.match(urlRegex) || [];
+      const websiteCandidate = allUrls.find(u => !u.includes("@") && (!email || !email.endsWith(u.toLowerCase())));
+      let website = websiteCandidate ? websiteCandidate.toLowerCase() : "";
+      if (website && !website.startsWith("http")) {
+        website = "https://" + website;
+      }
+      document.getElementById("website").value = website;
+
+      const phoneMatch = text.match(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{4}/);
+      document.getElementById("contactNumber").value = phoneMatch ? phoneMatch[0].trim() : "";
+
+      const remainingLines = lines.filter(line => {
+        const lower = line.toLowerCase();
+        return (!email || !lower.includes(email)) &&
+               (!websiteCandidate || !lower.includes(websiteCandidate.toLowerCase())) &&
+               (!phoneMatch || !line.includes(phoneMatch[0].trim()));
+      });
+
+      document.getElementById("company").value = remainingLines[0] || "";
+      document.getElementById("contactPerson").value = remainingLines[1] || "";
+      document.getElementById("product").value = remainingLines.slice(2, 4).join(", ").substring(0, 60);
+    }
+
+    captureBtn.addEventListener("click", () => {
+      if (!video.videoWidth || !video.videoHeight) {
+        cameraInput.click();
+        return;
+      }
+      const scaledDataUrl = downscaleImage(video, video.videoWidth, video.videoHeight);
+      showCapturedPreview(scaledDataUrl);
+      processImage(scaledDataUrl);
+    });
+
+    function handleFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      statusText.innerText = "Loading photo...";
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const scaledDataUrl = downscaleImage(img, img.width, img.height);
+          showCapturedPreview(scaledDataUrl);
+          processImage(scaledDataUrl);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    cameraInput.addEventListener("change", handleFileUpload);
+    galleryInput.addEventListener("change", handleFileUpload);
+
+    function showCapturedPreview(dataUrl) {
+      previewImg.src = dataUrl;
+      previewImg.classList.remove("hidden");
+      video.classList.add("hidden");
+      guideBox.classList.add("hidden");
+      cameraFallback.classList.add("hidden");
+      resetCamBtn.classList.remove("hidden");
+    }
+
+    submitBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      try {
+        const companyEl = document.getElementById("company");
+        const company = companyEl ? companyEl.value.trim() : "";
+
+        if (!company) {
+          alert("Please enter the Company name first.");
+          if (companyEl) companyEl.focus();
+          return;
+        }
+
+        const payload = {
+          company: company,
+          product: (document.getElementById("product")?.value || "").trim(),
+          contactPerson: (document.getElementById("contactPerson")?.value || "").trim(),
+          contactNumber: (document.getElementById("contactNumber")?.value || "").trim(),
+          email: (document.getElementById("email")?.value || "").trim(),
+          website: (document.getElementById("website")?.value || "").trim()
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Sending...";
+
+        const queryParams = new URLSearchParams(payload).toString();
+        const requestUrl = `${WEB_APP_URL}?${queryParams}&_t=${Date.now()}`;
+
+        const img = new Image();
+        img.src = requestUrl;
+
+        if (window.fetch) {
+          fetch(requestUrl, { method: "GET", mode: "no-cors" }).catch(() => {});
+        }
+
+        appendSessionRow(payload);
+        statusText.innerHTML = `Sent <b>${escapeHtml(payload.company)}</b>! <a href="${requestUrl}" target="_blank" rel="noopener" class="underline font-semibold text-sky-600">Tap here if not in sheet</a>`;
+      } catch (err) {
+        alert("Mobile Error: " + err.message);
+        statusText.innerText = "Error: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Add Supplier to Sheet</span>`;
+      }
+    });
+
+    function appendSessionRow(data) {
+      const emptyRow = document.getElementById("empty-row");
+      if (emptyRow) emptyRow.remove();
+
+      sessionCount++;
+      entryCountEl.innerText = `${sessionCount} Added`;
+
+      const row = document.createElement("tr");
+      row.className = "bg-sky-50/70";
+      row.innerHTML = `
+        <td class="py-2.5 px-2.5 font-semibold text-gray-900">${escapeHtml(data.company)}</td>
+        <td class="py-2.5 px-2.5">${escapeHtml(data.product || "—")}</td>
+        <td class="py-2.5 px-2.5 text-gray-600">${escapeHtml(data.contactPerson || "—")}</td>
+        <td class="py-2.5 px-2.5 text-sky-600 truncate max-w-[110px]">${escapeHtml(data.website || "—")}</td>
+      `;
+      recentEntries.prepend(row);
+
+      document.getElementById("entry-form").reset();
+      document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
